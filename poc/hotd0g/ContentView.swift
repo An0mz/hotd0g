@@ -26,7 +26,8 @@ final class Console: ObservableObject {
 struct ContentView: View {
     @StateObject private var console = Console()
     @State private var path = "/private/var/mobile/Media"
-    @State private var connected = false
+    @State private var connected = false<
+    @State private var bookmarkExportURL: URL?
 
     var body: some View {
         NavigationStack {
@@ -56,15 +57,29 @@ struct ContentView: View {
                     Button("Show app identity (unentitled)") { showIdentity() }
                 }
 
-                Section("Offline Diagnostics") {
+Section("Offline Diagnostics") {
     Button("Validate app-owned bookmark") {
         let result = asDict(hd_bookmark_diagnostics())
+
         console.append("[bookmark] ok=\(result.bool("ok"))")
         console.append("[bookmark] bytes=\(result["bookmarkBytes"] ?? "?")")
         console.append("[bookmark] header=\(result["headerOffset"] ?? "?")")
         console.append("[bookmark] has 0x2070=\(result["contains2070"] ?? "?")")
+
         if let error = result["error"] {
             console.append("[bookmark] error=\(error)")
+        }
+
+        if let exportPath = result["exportPath"] as? String {
+            bookmarkExportURL = URL(fileURLWithPath: exportPath)
+            console.append("[bookmark] exported successfully")
+        }
+    }
+
+    if let url = bookmarkExportURL {
+        ShareLink(item: url) {
+            Label("Export bookmark for validation",
+                  systemImage: "square.and.arrow.up")
         }
     }
 }

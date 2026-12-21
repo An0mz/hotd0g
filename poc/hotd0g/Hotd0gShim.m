@@ -690,16 +690,29 @@ NSDictionary *hd_bookmark_diagnostics(void) {
         }
 
         NSString *bookmarkError = nil;
-        NSData *bookmark = BookmarkFor(testPath, &bookmarkError);
+NSData *bookmark = BookmarkFor(testPath, &bookmarkError);
 
-        [[NSFileManager defaultManager] removeItemAtPath:testPath error:nil];
+[[NSFileManager defaultManager] removeItemAtPath:testPath error:nil];
 
-        if (!bookmark.length) {
-            return @{
-                @"ok": @NO,
-                @"error": bookmarkError ?: @"Bookmark creation failed"
-            };
-        }
+if (!bookmark.length) {
+    return @{
+        @"ok": @NO,
+        @"error": bookmarkError ?: @"Bookmark creation failed"
+    };
+}
+
+NSString *exportPath = [docs stringByAppendingPathComponent:
+                       @"hotd0g-bookmark-test.bookmark"];
+
+NSError *exportError = nil;
+if (![bookmark writeToFile:exportPath
+                   options:NSDataWritingAtomic
+                     error:&exportError]) {
+    return @{
+        @"ok": @NO,
+        @"error": exportError.localizedDescription ?: @"Bookmark export failed"
+    };
+}
 
         BOOL headerOK = YES;
         uint32_t header = BMRead32(bookmark, 12, &headerOK);
@@ -714,12 +727,13 @@ NSDictionary *hd_bookmark_diagnostics(void) {
 
         NSData *record = BMRecordFor(bookmark, 0x2070, NULL);
 
-        return @{
-            @"ok": @YES,
-            @"bookmarkBytes": @(bookmark.length),
-            @"headerOffset": @(header),
-            @"contains2070": @(record != nil)
-        };
+return @{
+    @"ok": @YES,
+    @"bookmarkBytes": @(bookmark.length),
+    @"headerOffset": @(header),
+    @"contains2070": @(record != nil),
+    @"exportPath": exportPath
+};
     }
 }
 
