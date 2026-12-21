@@ -13,6 +13,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Use compatible project format
+        run: |
+          sed -i '' 's/objectVersion = 110;/objectVersion = 77;/' poc/hotd0g.xcodeproj/project.pbxproj
+
+          echo "=== Project format ==="
+          grep -E 'objectVersion|preferredProjectObjectVersion' poc/hotd0g.xcodeproj/project.pbxproj
+
       - name: Select Xcode 26.3
         run: |
           sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
@@ -35,9 +42,15 @@ jobs:
       - name: Package IPA
         run: |
           APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/hotd0g.app"
-          test -d "$APP_PATH"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: hotd0g.app was not generated."
+            exit 1
+          fi
+
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/hotd0g.app"
+
           cd "$RUNNER_TEMP/ipa"
           zip -qry "$GITHUB_WORKSPACE/hotd0g-unsigned.ipa" Payload
 
