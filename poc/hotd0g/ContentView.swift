@@ -116,6 +116,12 @@ struct ContentView: View {
         let ok = grant.bool("ok")
         let resolved = grant.str(resolvedKey)
         let tokenClass = grant["tokenClass"] as? String ?? "none"
+if route == "photos" || route == "containers" {
+    console.append("[\(route)] urlMatches=\(grant["urlMatches"] ?? "?")")
+    console.append("[\(route)] beforeOpenError=\(grant["beforeOpenError"] ?? "?")")
+    console.append("[\(route)] afterOpenError=\(grant["afterOpenError"] ?? "?")")
+    console.append("[\(route)] newOpenAccess=\(grant["newOpenAccess"] ?? "?")")
+}
         console.append("[\(route)] ok=\(ok) resolved=\(resolved.isEmpty ? "?" : resolved) token=\(tokenClass)")
         guard ok, !resolved.isEmpty else {
             console.append("[\(route)] not reached: \(grant["error"] ?? grant["detail"] ?? "?")")
