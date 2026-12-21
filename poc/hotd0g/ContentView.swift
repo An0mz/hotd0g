@@ -56,6 +56,19 @@ struct ContentView: View {
                     Button("Show app identity (unentitled)") { showIdentity() }
                 }
 
+                Section("Offline Diagnostics") {
+    Button("Validate app-owned bookmark") {
+        let result = asDict(hd_bookmark_diagnostics())
+        console.append("[bookmark] ok=\(result.bool("ok"))")
+        console.append("[bookmark] bytes=\(result["bookmarkBytes"] ?? "?")")
+        console.append("[bookmark] header=\(result["headerOffset"] ?? "?")")
+        console.append("[bookmark] has 0x2070=\(result["contains2070"] ?? "?")")
+        if let error = result["error"] {
+            console.append("[bookmark] error=\(error)")
+        }
+    }
+}
+
                 Section("Log") {
                     ScrollViewReader { proxy in
                         ScrollView {
@@ -109,6 +122,7 @@ struct ContentView: View {
         let r = asDict(hd_identity())
         console.append("identity: bundle=\(r["bundleID"] ?? "?") os=\(r["os"] ?? "?") build=\(r["build"] ?? "?") uid=\(r["uid"] ?? "?")")
     }
+    
 
     /// Prove the reach: resolve the path, then list it, read one file, and show the
     /// write capability via access(W_OK) / the issued token class — never a destructive write.

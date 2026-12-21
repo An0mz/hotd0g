@@ -663,6 +663,48 @@ static NSData *BMRecordFor(NSData *bm, uint32_t key, uint32_t *outType) {
     return [bm subdataWithRange:NSMakeRange(base + 8, len)];
 }
 
+NSDictionary *hd_bookmark_diagnostics(void) {
+    @autoreleasepool {
+        NSString *docs = NSSearchPathForDirectoriesInDomains(
+            NSDocumentDirectory, NSUserDomainMask, YES
+        ).firstObject;
+
+        if (!docs.length) {
+            return @{ @"ok": @NO, @"error": @"Documents directory unavailable" };
+        }
+
+        NSString *testPath = [docs stringByAppendingPathComponent:
+                              @"hotd0g-bookmark-test.txt"];
+
+        NSError *writeError = nil;
+        NSData *sample = [@"hotd0g offline bookmark test"
+                          dataUsingEncoding:NSUTF8StringEncoding];
+
+        if (![sample writeToFile:testPath options:NSDataWritingAtomic
+                           error:&writeError]) {
+            return @{ @"ok": @NO,
+                      @"error": writeError.localizedDescription ?: @"Test file creation failed" };
+        }
+
+        NSString *bookmarkError = nil;
+        NSData *bookmark = BookmarkFor(testPath, &bookmarkError);
+
+        [[NSFileManager defaultManager] removeItemAtPath:testPath error:nil];
+
+        if (!bookmark.length) {
+            return @{ @"ok": @NO,
+                      @"error": bookmarkError ?: @"Bookmark creation failed" };
+        }
+
+        return @{
+            @"ok": @YES,
+            @"bookmarkBytes": @(bookmark.length),
+            @"headerOffset": @(BMRead32(bookmark, 12, &(BOOL){YES})),
+            @"contains2070": @(BMRecordFor(bookmark, 0x2070, NULL) != nil)
+        };
+    }
+}
+
 /// Full rebuild replacing ONE TOC key's record wholesale (any length/type), or dropping it.
 
 static NSData *RebuildWithKey(NSData *src, uint32_t key, NSData *newRec,

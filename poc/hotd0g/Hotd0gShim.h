@@ -42,4 +42,8 @@ NSDictionary *hd_identity(void);
 NSDictionary *hd_fid_grant(NSString *path);     // LocalStorage route, fid=<inode>
 NSDictionary *hd_photos_grant(NSString *path);  // PhotosFileProvider route, relative traversal
 
+/// Offline bookmark diagnostics using a temporary app-owned file.
+/// Does not contact XPC or consume sandbox extensions.
+NSDictionary *hd_bookmark_diagnostics(void);
+
 #endif /* Hotd0gShim_h */
