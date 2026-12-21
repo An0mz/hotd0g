@@ -1,0 +1,18 @@
+﻿name: Check Xcode versions
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: macos-15
+    steps:
+      - name: List installed Xcode versions
+        run: |
+          echo "Installed Xcode applications:"
+          ls -ld /Applications/Xcode*.app
+
+          for x in /Applications/Xcode*.app; do
+            echo "=== $x ==="
+            "$x/Contents/Developer/usr/bin/xcodebuild" -version
+          done
