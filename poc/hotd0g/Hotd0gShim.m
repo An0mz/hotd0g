@@ -670,20 +670,23 @@ NSDictionary *hd_bookmark_diagnostics(void) {
         ).firstObject;
 
         if (!docs.length) {
-            return @{ @"ok": @NO, @"error": @"Documents directory unavailable" };
+            return @{@"ok": @NO, @"error": @"Documents directory unavailable"};
         }
 
         NSString *testPath = [docs stringByAppendingPathComponent:
                               @"hotd0g-bookmark-test.txt"];
 
-        NSError *writeError = nil;
         NSData *sample = [@"hotd0g offline bookmark test"
                           dataUsingEncoding:NSUTF8StringEncoding];
 
-        if (![sample writeToFile:testPath options:NSDataWritingAtomic
+        NSError *writeError = nil;
+        if (![sample writeToFile:testPath
+                         options:NSDataWritingAtomic
                            error:&writeError]) {
-            return @{ @"ok": @NO,
-                      @"error": writeError.localizedDescription ?: @"Test file creation failed" };
+            return @{
+                @"ok": @NO,
+                @"error": writeError.localizedDescription ?: @"File creation failed"
+            };
         }
 
         NSString *bookmarkError = nil;
@@ -692,15 +695,30 @@ NSDictionary *hd_bookmark_diagnostics(void) {
         [[NSFileManager defaultManager] removeItemAtPath:testPath error:nil];
 
         if (!bookmark.length) {
-            return @{ @"ok": @NO,
-                      @"error": bookmarkError ?: @"Bookmark creation failed" };
+            return @{
+                @"ok": @NO,
+                @"error": bookmarkError ?: @"Bookmark creation failed"
+            };
         }
+
+        BOOL headerOK = YES;
+        uint32_t header = BMRead32(bookmark, 12, &headerOK);
+
+        if (!headerOK || header < 16 || header > bookmark.length - 4) {
+            return @{
+                @"ok": @NO,
+                @"bookmarkBytes": @(bookmark.length),
+                @"error": @"Invalid bookmark header"
+            };
+        }
+
+        NSData *record = BMRecordFor(bookmark, 0x2070, NULL);
 
         return @{
             @"ok": @YES,
             @"bookmarkBytes": @(bookmark.length),
-            @"headerOffset": @(BMRead32(bookmark, 12, &(BOOL){YES})),
-            @"contains2070": @(BMRecordFor(bookmark, 0x2070, NULL) != nil)
+            @"headerOffset": @(header),
+            @"contains2070": @(record != nil)
         };
     }
 }
