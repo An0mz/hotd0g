@@ -13,6 +13,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Find compatible Xcode
+        run: |
+          for x in /Applications/Xcode*.app; do
+            echo "=== $x ==="
+            "$x/Contents/Developer/usr/bin/xcodebuild" -version
+          done
+
       - name: Build iOS app
         run: |
           xcodebuild \
