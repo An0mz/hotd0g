@@ -26,7 +26,7 @@ final class Console: ObservableObject {
 struct ContentView: View {
     @StateObject private var console = Console()
     @State private var path = "/private/var/mobile/Media"
-    @State private var connected = false<
+    @State private var connected = false
     @State private var bookmarkExportURL: URL?
 
     var body: some View {
